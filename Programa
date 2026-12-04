@@ -1,0 +1,31 @@
+const int ler = A0;
+unsigned long anterior = 0,total = 0;
+int amostras = 0;
+bool detectado = false;
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  int leitura = analogRead(ler);
+  if (!detectado && leitura > 200) {
+    unsigned long tempo = micros();
+    if (anterior != 0) {
+      unsigned long periodo = tempo - anterior;
+        total += periodo;
+        amostras++;
+        if (amostras >= 10) {
+          float Media = total / 10.0;
+          float frequencia = 1000000.0 / Media;
+          Serial.print("Frequencia em Hz: ");
+          Serial.println(frequencia);
+          total = 0;
+          amostras = 0;
+      }
+    }
+    anterior = tempo;
+    detectado = true;
+  }
+  if (detectado && leitura < 200) {
+    detectado = false;
+  }
+}
